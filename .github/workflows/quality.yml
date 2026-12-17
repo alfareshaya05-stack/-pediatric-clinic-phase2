@@ -69,16 +69,6 @@ jobs:
             -Dsonar.projectName=${{ env.PROJECT }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=300
-
-        env:
-          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
-          SONAR_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.SONAR_TOKEN || secrets.SONAR_PREVIEW_TOKEN }}
-        with:
-          args: >
-            -Dsonar.projectKey=${{ env.PROJECT }}
-            -Dsonar.projectName=${{ env.PROJECT }}
-            -Dsonar.qualitygate.wait=true
-            -Dsonar.qualitygate.timeout=300
   image:
     name: Trivy image report
     runs-on: ubuntu-latest
