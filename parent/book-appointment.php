@@ -22,13 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isUrgent   = isset($_POST['is_urgent']) ? 1 : 0;
     $urgReason  = sanitize($_POST['urgent_reason'] ?? '');
 
-    $errors = [];
-    if (!$childId)    $errors[] = 'Please select a child.';
-    if (!$deptId)     $errors[] = 'Please select a department.';
-    if (!$doctorId)   $errors[] = 'Please select a doctor.';
-    if (!$apptDate)   $errors[] = 'Please select an appointment date.';
-    if (!$apptTime)   $errors[] = 'Please select an appointment time slot.';
-    if ($isUrgent && !$urgReason) $errors[] = 'Provide a reason for the urgent appointment.';
+    $errors = appointmentInputErrors($childId, $deptId, $doctorId, $apptDate, $apptTime, $isUrgent, $urgReason);
 
     // Verify child belongs to parent
     if ($childId) {

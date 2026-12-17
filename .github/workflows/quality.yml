@@ -1,0 +1,82 @@
+name: PediaCare quality
+on:
+  push:
+    branches: [main, phase2-implementation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, PHPUnit and Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: pediacare-${{ github.ref == 'refs/heads/main' && 'main' || 'preview' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build application
+        run: |
+          docker build -t pediacare:phase2 .
+          docker run --rm pediacare:phase2 sh -ec 'test "$(id -u)" != 0 && test -w assets/uploads && apache2ctl -t && php --ri pdo_mysql'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, curl
+          coverage: xdebug
+          tools: phpunit:11.5.58
+      - name: Lint and run tests
+        run: |
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          mkdir -p coverage
+          XDEBUG_MODE=coverage phpunit --coverage-clover coverage/clover.xml --log-junit coverage/junit.xml
+          test -s coverage/clover.xml
+          php -r '$xml = simplexml_load_file("coverage/clover.xml"); exit($xml && $xml->xpath("//file/line[@type=\"stmt\" and @count > 0]") ? 0 : 1);'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phpunit-reports
+          path: coverage/*.xml
+      - name: Select Community Build project
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "PROJECT=pediacare" >> "$GITHUB_ENV"
+          else
+            echo "PROJECT=pediacare-preview" >> "$GITHUB_ENV"
+          fi
+      - name: Analyze and enforce Quality Gate
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.SONAR_TOKEN || secrets.SONAR_PREVIEW_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ env.PROJECT }}
+            -Dsonar.projectName=${{ env.PROJECT }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+  image:
+    name: Trivy image report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t pediacare:phase2 .
+      - name: Report high and critical image findings
+        run: |
+          docker save pediacare:phase2 -o "$RUNNER_TEMP/app.tar"
+          docker run --rm -v "$RUNNER_TEMP/app.tar:/app.tar:ro" aquasec/trivy:latest \
+            image --input /app.tar --scanners vuln --severity HIGH,CRITICAL --format table > trivy.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-report
+          path: trivy.txt
+          if-no-files-found: error

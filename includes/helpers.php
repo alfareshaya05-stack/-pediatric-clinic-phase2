@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/validation.php';
 
 // ── Session helpers ──────────────────────────────────────────
 function startSession(): void {
@@ -100,6 +101,10 @@ function getAvailableSlots(int $doctorId, string $date): array {
     $booked->execute([$doctorId, $date]);
     $bookedTimes = array_column($booked->fetchAll(), 'appointment_time');
 
+    return buildAppointmentSlots($schedule, $bookedTimes);
+}
+
+function buildAppointmentSlots(array $schedule, array $bookedTimes): array {
     $slots   = [];
     $current = strtotime($schedule['start_time']);
     $end     = strtotime($schedule['end_time']);

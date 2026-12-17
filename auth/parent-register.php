@@ -11,15 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pass  = $_POST['password'] ?? '';
     $conf  = $_POST['confirm_password'] ?? '';
 
-    if (!$name || !$email || !$pass) {
-        $error = 'Please fill in all required fields.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Please enter a valid email address.';
-    } elseif (strlen($pass) < 6) {
-        $error = 'Password must be at least 6 characters.';
-    } elseif ($pass !== $conf) {
-        $error = 'Passwords do not match.';
-    } else {
+    $error = parentRegistrationError($name, $email, $pass, $conf);
+    if ($error === '') {
         $db   = getDB();
         $chk  = $db->prepare("SELECT id FROM parents WHERE email=?");
         $chk->execute([$email]);

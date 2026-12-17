@@ -1,0 +1,8 @@
+<phpunit bootstrap="includes/helpers.php" cacheDirectory=".phpunit.cache" failOnWarning="true">
+  <testsuites><testsuite name="PediaCare"><directory>tests</directory></testsuite></testsuites>
+  <source><include>
+    <file>index.php</file><file>404.php</file><file>setup.php</file>
+    <directory>includes</directory><directory>auth</directory><directory>api</directory>
+    <directory>admin</directory><directory>parent</directory><directory>doctor</directory>
+  </include></source>
+</phpunit>

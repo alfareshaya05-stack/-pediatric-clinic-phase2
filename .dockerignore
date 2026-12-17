@@ -1,0 +1,17 @@
+**
+!.htaccess
+!index.php
+!404.php
+!admin/
+!api/
+!assets/
+!auth/
+!doctor/
+!includes/
+!parent/
+!docker/clinic.conf
+assets/uploads/
+**/.env*
+**/*.bak
+**/*.key
+**/*.pem

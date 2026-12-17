@@ -4,6 +4,10 @@ A full-stack PHP web application for managing pediatric clinic appointments, fea
 
 ---
 
+## Phase 2
+
+Start with the [validation guide](docs/phase2.md), [traceability matrix](docs/traceability.md), [implementation note](docs/implementation.md) and [AI log](docs/ai-log.md). Docker uses a separate MySQL volume. Skip the XAMPP wizard for Docker and existing databases. Keep the project checkout and private configuration outside public web roots.
+
 ## 🚀 Quick Start (XAMPP)
 
 ### Step 1 — Copy Project
@@ -16,13 +20,7 @@ htdocs/
 - Start **Apache** and **MySQL** in XAMPP Control Panel
 
 ### Step 3 — Configure Database
-Edit `includes/config.php` if needed (defaults work with standard XAMPP):
-```php
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');          // empty for default XAMPP
-define('DB_NAME', 'pediatric_clinic');
-```
+The original local defaults remain available. Supply DB_HOST, DB_USER, DB_PASS and DB_NAME through the server environment if needed. Only run setup on a fresh disposable installation.
 
 ### Step 4 — Run Setup Wizard
 Open in browser:
@@ -59,12 +57,7 @@ All accounts use password: **`password`**
 
 PediaBot uses the Anthropic Claude API for intelligent conversations.
 
-1. Get your API key at https://console.anthropic.com
-2. Open `api/chatbot.php`
-3. Find line ~54 and add your key:
-```php
-$apiKey = 'sk-ant-YOUR_KEY_HERE';
-```
+Optionally set ANTHROPIC_API_KEY in the server environment. Never paste keys into PHP files. Use synthetic examples only.
 
 Without the API key, PediaBot uses a smart built-in fallback engine covering common pediatric topics.
 
