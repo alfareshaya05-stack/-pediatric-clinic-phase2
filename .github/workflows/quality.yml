@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Build, PHPUnit and Quality Gate
+    name: Build, PHPUnit, lint and optional SonarQube
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -51,7 +51,14 @@ jobs:
           else
             echo "PROJECT=pediacare-preview" >> "$GITHUB_ENV"
           fi
+      - name: SonarQube not configured
+        if: ${{ vars.SONAR_HOST_URL == '' }}
+        run: |
+          echo "::notice::SonarQube skipped because no server URL is configured."
+          echo "PHPUnit and lint results remain available."
+
       - name: Analyze and enforce Quality Gate
+        if: ${{ vars.SONAR_HOST_URL != '' }}
         uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
