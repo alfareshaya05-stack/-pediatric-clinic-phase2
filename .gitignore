@@ -1,0 +1,39 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Logs and temporary files
+*.log
+*.tmp
+/temp/
+/logs/
+
+# User uploads
+uploads/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test coverage
+/coverage/
+.phpunit.result.cache
+# Local configuration and private files
+*.pem
+*.key
+*.bak
+*.zip
+*.sql
+
+# Sensitive configuration
+/includes/config.php
+
+# Uploaded medical images
+/assets/uploads/
