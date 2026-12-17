@@ -2,13 +2,16 @@
 // ============================================================
 // Database Configuration
 // ============================================================
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'pediatric_clinic');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') === false ? '' : getenv('DB_PASS'));
+define('DB_NAME', getenv('DB_NAME') ?: 'pediatric_clinic');
+if (!defined('ANTHROPIC_API_KEY') && getenv('ANTHROPIC_API_KEY')) {
+    define('ANTHROPIC_API_KEY', getenv('ANTHROPIC_API_KEY'));
+}
 
 define('SITE_NAME', 'PediaCare Clinic');
-define('SITE_URL', 'http://localhost/pediatric-clinic');
+define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost/pediatric-clinic', '/'));
 define('UPLOAD_DIR', __DIR__ . '/../assets/uploads/');
 define('UPLOAD_URL', SITE_URL . '/assets/uploads/');
 

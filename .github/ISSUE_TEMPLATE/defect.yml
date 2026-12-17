@@ -1,0 +1,36 @@
+name: Defect
+description: Report a reproducible PediaCare problem using synthetic data only
+title: "[Defect] "
+labels: [bug]
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Role, environment, revision and reproduction steps
+      description: Use synthetic examples and remove sensitive data.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected behavior, actual behavior and impact
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [S1 critical, S2 major, S3 minor, S4 cosmetic]
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [P0 immediate, P1 next, P2 planned, P3 backlog]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted evidence, relevant objective and regression test

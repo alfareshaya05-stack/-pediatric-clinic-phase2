@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                    ->execute([$token, $expiry, $user['id']]);
 
                 // Dev Mode Simulation for local XAMPP testing environment
-                $resetLink = 'http://localhost/pediatric-clinic/auth/forgot-password.php?step=reset&token=' . urlencode($token);
+                $resetLink = SITE_URL . '/auth/forgot-password.php?step=reset&token=' . urlencode($token);
                 $message  .= "<br><br><span style='display:inline-block;padding:8px;background:#EDF2F7;border-left:4px solid var(--primary);border-radius:4px;font-size:13px;width:100%;box-sizing:border-box;'><strong>🔧 Local Dev Mode Link:</strong><br><a href='$resetLink' style='color:var(--primary);word-break:break-all;font-weight:600;'>$resetLink</a></span>";
             }
         }
