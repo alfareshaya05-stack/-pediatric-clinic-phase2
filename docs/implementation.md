@@ -1,55 +1,66 @@
-# PediaCare Phase 2 individual implementation note
+# PediaCare | Phase 2 individual implementation report
 
-| Document control | Value |
+| Document control | Record |
 |---|---|
-| Author and student ID | Pending individual completion and review |
-| Version and date | 0.1 draft, 17 December 2026 |
-| Scope | Native PHP implementation on phase2-implementation |
-| Inputs | Existing repository and supplied IM1–IM6 rubric |
-| Missing inputs | Original Phase 1 objectives, assessor feedback and evidence links |
-| Related records | [Traceability](traceability.md), [AI review](ai-log.md), [changelog](../CHANGELOG.md) |
+| Project | Pediatric Clinic Appointment Management System |
+| Version | 1.0 · 17 December 2026 · Individual submission |
+| Repository account | @alfareshaya05-stack |
+| Implementation baseline | [76fa547](https://github.com/alfareshaya05-stack/-pediatric-clinic-phase2/commit/76fa5473d06ddf215c750d1ceed861344260accd) on `phase2-implementation` |
+| Evidence | [Validation guide](phase2.md) · [Traceability matrix](traceability.md) · [AI-use log](ai-log.md) · [Changelog](../CHANGELOG.md) |
 
-## 1. Scope and decisions
+**Outcome.** I pushed the Phase 2 implementation successfully. Locally, all 24 PHPUnit tests passed with 75 assertions, and all 42 PHP files passed lint. GitHub Actions passed the Docker build, lint and PHPUnit step, and Trivy image report. The workflow failed at SonarQube analysis because the scanner lacked its server URL and token. No Quality Gate decision or SonarQube metrics are available.
 
-The Phase 1 description refers to Laravel. The implementation I am assessing uses PHP files as entry points. Parent, doctor and admin pages include shared functions, check the session and call PDO. The appointment screens use API endpoints for doctors and available times. Apache serves the HTML, JavaScript and CSS from the same application path. There is no Laravel bootstrap, Artisan command or framework dependency manifest in this checkout.
+## IM1 — GitHub change control
 
-I retained the native application because the assessment concerns quality controls on an existing system. A framework migration would replace routing, session handling and database access at the same time as introducing tests. A regression would then be difficult to attribute to either the migration or the environment. The deviation needs recording against the original Phase 1 section once it is available.
+I isolated Phase 2 work on `phase2-implementation`, keeping `main` as the pull request target. The local branch and its remote-tracking reference both point to `76fa547`, recorded as `feat: implement Phase 2 quality assurance setup`. This identifies the exact implementation assessed here. The current report revises the documentation after that push.
 
-The supplied schema defines eight tables and seeds demonstration data. MySQL remains the application database. PostgreSQL stores SonarQube information separately. The Compose file gives each database its own persistent volume. Uploads and SonarQube data, extensions and logs also have separate volumes. The existing schema and installation wizard have been left unchanged.
+The repository includes [CODEOWNERS](../.github/CODEOWNERS), a [pull request checklist](../.github/pull_request_template.md), defect and change templates, and a changelog. The intended main-branch policy requires one independent approval and successful checks. Branch protection, required-check enforcement, approval and merge remain unverified. No first release tag was recorded.
 
-The container keeps the /pediatric-clinic/ path because Apache rules and browser code refer to it. The first build stage compiles PDO MySQL. The runtime stage enables it, uses Apache on port 8080 and selects www-data. The image contains application files and excludes the installer and SQL dump. A writable upload directory is created during the build. Its effective permissions still need checking with the volume mounted.
+## IM2 — Docker environment and architecture
 
-The original localhost reset URL would omit the container port. It now uses SITE_URL, which also controls upload URLs. Environment overrides preserve the original local defaults. The chatbot can read an optional key from its environment. I left that key unset for validation. No external chatbot request or patient data was needed.
+Phase 1 described Laravel. The application actually uses native PHP entry points, shared session helpers, PDO, MySQL and browser-side JavaScript. I retained this design so the tests exercise the existing parent, doctor and administrator workflows. Migrating would change routing, authentication and data access simultaneously, making regressions harder to isolate.
 
-## 2. Verification and problems encountered
+The [multi-stage Dockerfile](../Dockerfile) compiles PDO MySQL and enables it in a PHP 8.4 Apache runtime. Apache runs as `www-data` on port 8080. The image preserves `/pediatric-clinic/` and excludes the installer and SQL dump. Environment settings preserve XAMPP defaults while allowing reset and upload URLs to include the container port.
 
-The initial suite targets behavior that can run without a database. The role matrix checks each supported session identity against all three roles. The flash test checks escaping and one-time consumption. Other tests cover status labels and fallback, whitespace handling, HTML encoding, immediate upload rejection, token shape and password verification. These tests do not demonstrate authorization on every page, successful uploads or transaction safety.
+[Compose](../compose.yaml) defines the application, MySQL 8.4, SonarQube Community Build and PostgreSQL 16 for SonarQube under Setup A. Separate volumes retain database data, uploads, SonarQube data, extensions and logs. The original eight-table schema and installer remain unchanged.
 
-The installed XAMPP configuration referenced extensions on another drive. PHP 8.4.10 was available separately. Supplying mbstring only on the parent command line allowed the first five tests to run but left two isolated session tests unable to start. A local ini inherited through PHPRC fixed the child configuration. PHPUnit 11.5.58 then reported seven tests and 29 assertions passing. All 39 PHP files passed syntax checks. Compose configuration validation succeeded offline. Image builds and service startup remain untested because storage is constrained.
+Offline Compose validation passed. **Docker Desktop failed to start after WSL2 shutdown**, so I could not verify the local runtime, mounted upload permissions, service connectivity or persistence. The successful Actions build provides image-build evidence only. The Trivy job produced its report successfully. The number of high or critical findings has not been established.
 
-Review identified two questions for later integration testing. First, the availability helper excludes cancelled appointments while the unique database key covers doctor, date and time regardless of status. A cancelled row could leave a displayed slot unavailable at insertion. Second, the chat helpers reference chatbot_messages, which the supplied SQL does not create. The helpers catch exceptions, so a visible chatbot response alone would not prove history persistence. These are source observations. Reproduction requires a separately authorized disposable environment.
+## IM3 — SonarQube analysis and Phase 1 comparison
 
-The expanded suite separates registration and appointment validation from database calls. It checks password confirmation, urgent booking reasons, the past-date cutoff and whether only full slots fit before closing. The updated local run passed 24 tests with 75 assertions and lint passed for all 42 PHP files. No coverage driver was loaded locally.
+The [scanner configuration](../sonar-project.properties) separates tests from application sources, excludes uploaded files and points to `coverage/clover.xml`. The workflow uses separate main and preview projects. Preview analyses share whole-project history, which limits comparisons between concurrent pull requests.
 
-## 3. CI and comparison with objectives
+The scanner failed because `SONAR_HOST_URL` and `SONAR_TOKEN` were unconfigured. On the implementation branch, the workflow uses the repository secret `SONAR_PREVIEW_TOKEN` to populate the scanner’s `SONAR_TOKEN`. The runner needs a reachable server and the appropriate project token before analysis can complete.
 
-The workflow builds the image, checks its runtime identity and PHP extension, lints PHP, runs PHPUnit with Xdebug and archives JUnit and Clover XML. The scanner waits for the server decision. A failed gate or timeout should fail the required job. The image scan runs independently so findings can still be collected if the gate fails. The dependency review job runs on PRs. The repository owner must activate protection and collect evidence that a failed job actually prevents merging.
+| Measure | Proposed new-code criterion | Actual result |
+|---|---|---|
+| Coverage | At least 80% | Unavailable |
+| Duplication | At most 3% | Unavailable |
+| Reliability | Rating A | Unavailable |
 
-The preview project keeps assessment runs separate from main. It receives whole snapshots and shares history across preview runs. Its new-code window can include other changes. For the demonstration, record a baseline and both analysis IDs for the same PR. Record the period and exclusions alongside the results to make the comparison reproducible.
+The proposed custom PHP profile, gate and 30-day new-code window remain unverified on the server. The original Phase 1 targets and assessor comments were unavailable. The criteria above are planning assumptions. Neither compliance nor a numerical gap can be calculated until the original objectives and measured results are available.
 
-| Measure | Provisional gate | Actual Phase 1 target | Observed SonarQube value | Conclusion |
-|---|---|---|---|---|
-| New-code coverage | ≥80% | Awaiting source | Unmeasured | Pending |
-| New-code duplication | ≤3% | Awaiting source | Unmeasured | Pending |
-| New reliability rating | A | Awaiting source | Unmeasured | Pending |
+## IM4 — CI pipeline and defect management
 
-Passing helper tests alone cannot establish application coverage. The coverage scope includes database-backed pages and setup code. After the first scan, verify imported paths, record each measured value, calculate gaps in percentage points where applicable and link corrective issues. Preserve any failed measurement alongside the corrected run.
+The [workflow](../.github/workflows/quality.yml) runs on pushes to both branches and pull requests targeting `main`. It builds the image, checks the runtime user and PHP extension, lints PHP, runs PHPUnit with Xdebug and checks Clover for executed statements. It also archives JUnit and Clover reports. The scanner waits up to 300 seconds for a gate decision and propagates a failure to CI. The independent Trivy job can finish even when analysis fails.
 
-## 4. Change control and feedback
+Dependabot checks Docker and GitHub Actions dependencies weekly. A separate PR workflow reviews dependencies. The [defect form](../.github/ISSUE_TEMPLATE/defect.yml) captures severity, priority, reproduction steps and impact. The planned GitHub Project moves defects from reporting through triage, development, review and retest to closure. Live labels, board transitions and dependency review execution remain unverified.
 
-| Version | Change | Basis and feedback link | Review |
-|---|---|---|---|
-| 0.1 | Documented native PHP deviation and added reproducible checks | Supplied rubric and [PHP source](../includes/helpers.php). Laravel reference reported by student | Draft |
-| Pending | Record each actual assessor comment and affected section | Insert Phase 1 page or comment permalink, exact objective and date | Link resulting diff, reviewer and evidence |
+## IM5 — Verification and limitations
 
-No assessor comment was supplied. The second row is reserved for actual feedback. Complete the comparison, author details and [evidence links](traceability.md) before submission.
+XAMPP referenced extensions on another drive. The initial isolated session tests could not load `mbstring`. Using PHP 8.4.10 with an ignored local configuration inherited through `PHPRC` resolved the problem. The initial seven tests passed with 29 assertions. Extracting registration checks, booking validation and slot calculations from database calls expanded the suite to 24 tests and 75 assertions under PHPUnit 11.5.58.
+
+Tests cover session roles, password checks, escaping, rejected uploads, urgent booking reasons, past dates and slot boundaries. The suite used no live database. Successful lint and unit tests cannot establish database integrity, end-to-end booking behavior or a coverage percentage.
+
+The [matrix](traceability.md) maps risks to checks and evidence still needed. The scanner configuration failure occurred before gate evaluation. Demonstrating IM5 still requires a PR blocked by a genuine failed gate, a corrective change, passing checks, independent approval and merge evidence.
+
+## IM6 — AI disclosure, change history and Phase 3
+
+I used Codex for repository inspection, test design, configuration, troubleshooting and drafting. The [AI log](ai-log.md) distinguishes accepted, revised and rejected suggestions. Local checks support the unit-test and lint results. GitHub Actions outcomes and the WSL2 incident were supplied by the project owner. No run-specific URL or assessor feedback was supplied for independent review.
+
+Phase 3 can reuse the suite as a regression baseline and the CI reports to prioritize integration tests. Two source observations deserve follow-up. Cancelled appointments may still occupy a unique database slot, and the chat helpers reference `chatbot_messages`, absent from the supplied schema. Both require reproduction with disposable synthetic data.
+
+| Version | Change and evidence |
+|---|---|
+| 0.1 | Recorded the native PHP deviation, proposed controls and initial local checks in the [implementation baseline](https://github.com/alfareshaya05-stack/-pediatric-clinic-phase2/commit/76fa5473d06ddf215c750d1ceed861344260accd). |
+| 1.0 | Added the push record, CI outcomes, WSL2 limitation and remaining evidence gaps. Phase 1 feedback linkage remains open pending the original comments. |
