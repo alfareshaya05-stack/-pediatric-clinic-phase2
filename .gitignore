@@ -30,10 +30,6 @@ Thumbs.db
 *.key
 *.bak
 *.zip
-*.sql
-
-# Sensitive configuration
-/includes/config.php
 
 # Uploaded medical images
 /assets/uploads/
